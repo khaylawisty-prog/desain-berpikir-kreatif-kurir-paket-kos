@@ -1,0 +1,445 @@
+:root {
+  --bg-body: #f4f4f5;
+  --bg-card: #ffffff;
+  --bg-surface: #f4f4f5;
+  --bg-input: #fafafa;
+  --border-card: #e4e4e7;
+  --border-btn: #d4d4d8;
+  --border-divider: #e4e4e7;
+  --text-primary: #18181b;
+  --text-secondary: #71717a;
+  --text-muted: #a1a1aa;
+  --badge-bg: #e4e4e7;
+  --badge-text: #3f3f46;
+  --badge-ada-bg: #dcfce7;
+  --badge-ada-text: #15803d;
+  --badge-buka-bg: #dbeafe;
+  --badge-buka-text: #1d4ed8;
+  --track-bg: #e4e4e7;
+  --fill-bg: #3b82f6;
+}
+
+body.dark-mode {
+  --bg-body: #0f0f10;
+  --bg-card: #18181a;
+  --bg-surface: #232326;
+  --bg-input: #141416;
+  --border-card: #27272a;
+  --border-btn: #323236;
+  --border-divider: #262629;
+  --text-primary: #f4f4f5;
+  --text-secondary: #9ca3af;
+  --text-muted: #71717a;
+  --badge-bg: #2a2a2e;
+  --badge-text: #d4d4d8;
+  --badge-ada-bg: rgba(34, 197, 94, 0.16);
+  --badge-ada-text: #4ade80;
+  --badge-buka-bg: rgba(59, 130, 246, 0.18);
+  --badge-buka-text: #60a5fa;
+  --track-bg: #2a2a2e;
+  --fill-bg: #3b82f6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+body {
+  background-color: var(--bg-body);
+  color: var(--text-primary);
+  padding: 28px 20px;
+  display: flex;
+  justify-content: center;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.container {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.kontrol-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.header h1 {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.subtitle {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-btn);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.btn-pill:hover {
+  border-color: var(--text-secondary);
+}
+
+/* Pilihan Kamar 1 - 5 */
+.pilih-kamar-header {
+  margin-bottom: 18px;
+}
+
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+@media (max-width: 560px) {
+  .room-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.room-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 18px;
+  border-radius: 14px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-btn);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.room-btn:hover {
+  transform: translateY(-2px);
+  border-color: #3b82f6;
+}
+
+.room-number {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-card);
+}
+
+.room-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Grid 2 Kolom */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 620px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Card */
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 18px;
+  padding: 22px;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.card h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 18px;
+}
+
+.muted-icon {
+  color: var(--text-secondary);
+}
+
+/* Badges */
+.badge-wrapper {
+  margin-bottom: 16px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.badge-kosong,
+.badge-terkunci {
+  background-color: var(--badge-bg);
+  color: var(--badge-text);
+}
+
+.badge-ada {
+  background-color: var(--badge-ada-bg);
+  color: var(--badge-ada-text);
+}
+
+.badge-terbuka {
+  background-color: var(--badge-buka-bg);
+  color: var(--badge-buka-text);
+}
+
+.italic-desc {
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--text-primary);
+  margin-bottom: 18px;
+  min-height: 20px;
+}
+
+/* Progress Bar Pintu */
+.progress-track {
+  width: 100%;
+  height: 5px;
+  background-color: var(--track-bg);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 22px 0 21px 0;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background-color: var(--fill-bg);
+  border-radius: 999px;
+  transition: width 0.2s linear;
+}
+
+/* Tombol Outline */
+.btn-outline {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  background-color: transparent;
+  border: 1px solid var(--border-btn);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, opacity 0.2s;
+}
+
+.btn-outline:hover:not(:disabled) {
+  background-color: var(--bg-surface);
+  border-color: var(--text-secondary);
+}
+
+.btn-outline:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Pengaturan PIN */
+.pin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.pin-active-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pin-label {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.pin-pill {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.btn-eye {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+}
+
+.btn-eye:hover {
+  color: var(--text-primary);
+}
+
+.pin-form-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+@media (max-width: 520px) {
+  .pin-form-row {
+    flex-direction: column;
+  }
+}
+
+.pin-form-row input {
+  flex: 1;
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 999px;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-btn);
+  color: var(--text-primary);
+  font-size: 14px;
+  letter-spacing: 2px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.pin-form-row input::placeholder {
+  color: var(--text-muted);
+}
+
+.pin-form-row input:focus {
+  border-color: var(--text-secondary);
+}
+
+.btn-save-pin {
+  width: auto;
+  padding: 11px 22px;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .btn-save-pin {
+    width: 100%;
+  }
+}
+
+.helper-text {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+/* Log Aktivitas */
+.log-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.log-item {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border-divider);
+  font-size: 14px;
+}
+
+.log-item:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.log-time {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 13px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.log-msg {
+  color: var(--text-primary);
+}
+
+/* Ukuran SVG Icon */
+.icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.icon-sm {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Box Kos</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="dark-mode">
+  <div class="container">
+    <!-- Header Utama -->
+    <header class="header">
+      <div>
+        <h1 id="judulUtama">Smart Box Kos</h1>
+        <p id="subjudulUtama" class="subtitle">Pilih kamar kos terlebih dahulu</p>
+      </div>
+      <div class="header-actions">
+        <button id="btnGantiKamar" class="btn-pill hidden" type="button">
+          <span>Ganti Kamar</span>
+        </button>
+        <button id="btnTema" class="btn-pill" type="button">
+          <svg id="iconTema" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <span id="labelTema">Gelap</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- TAMPILAN 1: PILIHAN KAMAR 1 - 5 -->
+    <section id="halamanPilihKamar" class="card">
+      <div class="pilih-kamar-header">
+        <h2>Pilih Kamar Kos</h2>
+        <p class="helper-text" style="margin-top: 4px;">
+          Pilih nomor kamar untuk membuka kontrol Smart Box dan pengaturan PIN.
+        </p>
+      </div>
+
+      <div class="room-grid">
+        <button class="room-btn" type="button" data-kamar="kamar_01" data-label="Kamar 01">
+          <span class="room-number">01</span>
+          <span class="room-name">Kamar 01</span>
+        </button>
+        <button class="room-btn" type="button" data-kamar="kamar_02" data-label="Kamar 02">
+          <span class="room-number">02</span>
+          <span class="room-name">Kamar 02</span>
+        </button>
+        <button class="room-btn" type="button" data-kamar="kamar_03" data-label="Kamar 03">
+          <span class="room-number">03</span>
+          <span class="room-name">Kamar 03</span>
+        </button>
+        <button class="room-btn" type="button" data-kamar="kamar_04" data-label="Kamar 04">
+          <span class="room-number">04</span>
+          <span class="room-name">Kamar 04</span>
+        </button>
+        <button class="room-btn" type="button" data-kamar="kamar_05" data-label="Kamar 05">
+          <span class="room-number">05</span>
+          <span class="room-name">Kamar 05</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- TAMPILAN 2: HALAMAN KONTROL KAMAR TERPILIH -->
+    <main id="halamanKontrolKamar" class="kontrol-wrapper hidden">
+      <!-- Grid 2 Kolom: Status Paket & Status Pintu -->
+      <div class="grid-2">
+        <!-- Card Status Paket -->
+        <section class="card">
+          <div class="card-title-row">
+            <svg class="icon muted-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+              <path d="m3.3 7 8.7 5 8.7-5" />
+              <path d="M12 22V12" />
+            </svg>
+            <span>Status Paket</span>
+          </div>
+
+          <div class="badge-wrapper">
+            <span id="statusPaketBadge" class="status-badge badge-kosong">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                <line x1="12" y1="22.08" x2="12" y2="12" />
+              </svg>
+              <span id="statusPaketText">Kotak Kosong</span>
+            </span>
+          </div>
+
+          <p id="statusPaketDesc" class="italic-desc">Belum ada paket yang dimasukkan</p>
+
+          <button id="btnSimulasiPaket" class="btn-outline" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+              <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+              <path d="M8 16H3v5" />
+            </svg>
+            <span>Simulasi Paket</span>
+          </button>
+        </section>
+
+        <!-- Card Status Pintu -->
+        <section class="card">
+          <div class="card-title-row">
+            <svg class="icon muted-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 20V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14" />
+              <path d="M2 20h20" />
+              <path d="M14 12v.01" />
+            </svg>
+            <span>Status Pintu</span>
+          </div>
+
+          <div class="badge-wrapper">
+            <span id="statusPintuBadge" class="status-badge badge-terkunci">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <span id="statusPintuText">Terkunci</span>
+            </span>
+          </div>
+
+          <div class="progress-track">
+            <div id="doorProgressBar" class="progress-fill"></div>
+          </div>
+
+          <button id="btnBukaPintu" class="btn-outline" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+            </svg>
+            <span id="btnBukaText">Buka Pintu (5s)</span>
+          </button>
+        </section>
+      </div>
+
+      <!-- Card Pengaturan PIN -->
+      <section class="card">
+        <div class="pin-header">
+          <h2>Pengaturan PIN</h2>
+          <div class="pin-active-box">
+            <span class="pin-label">PIN Aktif:</span>
+            <span id="pinMaskDisplay" class="pin-pill">• • • •</span>
+            <button id="btnTogglePin" type="button" class="btn-eye" aria-label="Tampilkan atau sembunyikan PIN">
+              <svg id="iconMata" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                <line x1="2" y1="2" x2="22" y2="22" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="pin-form-row">
+          <input
+            type="text"
+            id="inputPinBaru"
+            maxlength="8"
+            inputmode="numeric"
+            placeholder="1234"
+          />
+          <button id="btnSimpanPin" class="btn-outline btn-save-pin" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="7.5" cy="15.5" r="5.5" />
+              <path d="m21 2-9.6 9.6" />
+              <path d="m15.5 7.5 3 3L22 7l-3-3" />
+            </svg>
+            <span>Simpan PIN</span>
+          </button>
+        </div>
+        <p class="helper-text">Masukkan 4–8 angka numerik baru</p>
+      </section>
+
+      <!-- Card Log Aktivitas -->
+      <section class="card">
+        <h2 style="margin-bottom: 14px;">Log Aktivitas</h2>
+        <div id="logList" class="log-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
