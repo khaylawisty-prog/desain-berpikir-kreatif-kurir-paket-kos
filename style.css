@@ -17,6 +17,7 @@
   --badge-buka-text: #1d4ed8;
   --track-bg: #e4e4e7;
   --fill-bg: #3b82f6;
+  --error-text: #dc2626;
 }
 
 body.dark-mode {
@@ -38,6 +39,7 @@ body.dark-mode {
   --badge-buka-text: #60a5fa;
   --track-bg: #2a2a2e;
   --fill-bg: #3b82f6;
+  --error-text: #f87171;
 }
 
 * {
@@ -121,57 +123,97 @@ body {
   border-color: var(--text-secondary);
 }
 
-/* Pilihan Kamar 1 - 5 */
-.pilih-kamar-header {
-  margin-bottom: 18px;
+/* Form Login Kamar */
+.login-card {
+  max-width: 480px;
+  width: 100%;
+  margin: 4px auto;
 }
 
-.room-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+.login-header {
+  margin-bottom: 20px;
 }
 
-@media (max-width: 560px) {
-  .room-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.room-btn {
+.login-form {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 18px;
-  border-radius: 14px;
-  background-color: var(--bg-surface);
+  gap: 16px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field-group label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.field-group input,
+.field-group select {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background-color: var(--bg-input);
   border: 1px solid var(--border-btn);
   color: var(--text-primary);
-  cursor: pointer;
-  text-align: left;
-  transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
 }
 
-.room-btn:hover {
-  transform: translateY(-2px);
-  border-color: #3b82f6;
+.field-group input:focus,
+.field-group select:focus {
+  border-color: var(--fill-bg);
 }
 
-.room-number {
+.password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrap input {
+  padding-right: 44px;
+}
+
+.password-wrap .btn-eye {
+  position: absolute;
+  right: 12px;
+}
+
+.error-text {
+  font-size: 13px;
+  color: var(--error-text);
+}
+
+.btn-primary-action {
+  margin-top: 4px;
+  background-color: var(--bg-surface);
+}
+
+/* Banner Sesi Penghuni */
+.session-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 22px;
+}
+
+.session-label {
   font-size: 12px;
-  font-weight: 600;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background-color: var(--bg-card);
   color: var(--text-secondary);
-  border: 1px solid var(--border-card);
+  display: block;
 }
 
-.room-name {
-  font-size: 16px;
+.session-value {
+  font-size: 15px;
   font-weight: 600;
-  color: var(--text-primary);
+  margin-top: 2px;
 }
 
 /* Grid 2 Kolom */

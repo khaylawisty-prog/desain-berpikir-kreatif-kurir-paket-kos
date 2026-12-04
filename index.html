@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Box Kos</title>
+  <title>Smart Box Kos — Akses Penghuni</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="dark-mode">
@@ -12,11 +12,11 @@
     <header class="header">
       <div>
         <h1 id="judulUtama">Smart Box Kos</h1>
-        <p id="subjudulUtama" class="subtitle">Pilih kamar kos terlebih dahulu</p>
+        <p id="subjudulUtama" class="subtitle">Masuk dengan nama, nomor kamar, dan password Smart Box</p>
       </div>
       <div class="header-actions">
-        <button id="btnGantiKamar" class="btn-pill hidden" type="button">
-          <span>Ganti Kamar</span>
+        <button id="btnKeluar" class="btn-pill hidden" type="button">
+          <span>Keluar</span>
         </button>
         <button id="btnTema" class="btn-pill" type="button">
           <svg id="iconTema" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -27,41 +27,78 @@
       </div>
     </header>
 
-    <!-- TAMPILAN 1: PILIHAN KAMAR 1 - 5 -->
-    <section id="halamanPilihKamar" class="card">
-      <div class="pilih-kamar-header">
-        <h2>Pilih Kamar Kos</h2>
-        <p class="helper-text" style="margin-top: 4px;">
-          Pilih nomor kamar untuk membuka kontrol Smart Box dan pengaturan PIN.
+    <!-- HALAMAN 1: LOGIN PENGHUNI (NAMA, KAMAR, PASSWORD SMART BOX) -->
+    <section id="halamanLogin" class="card login-card">
+      <div class="login-header">
+        <h2>Masuk ke Smart Box</h2>
+        <p class="helper-text">
+          Gunakan nama penghuni, nomor kamar (1–5), dan password Smart Box milik kamar tersebut.
         </p>
       </div>
 
-      <div class="room-grid">
-        <button class="room-btn" type="button" data-kamar="kamar_01" data-label="Kamar 01">
-          <span class="room-number">01</span>
-          <span class="room-name">Kamar 01</span>
+      <form id="formLogin" class="login-form" novalidate>
+        <div class="field-group">
+          <label for="inputNamaPenghuni">Nama Penghuni</label>
+          <input
+            type="text"
+            id="inputNamaPenghuni"
+            placeholder="Contoh: Raka Pratama"
+            autocomplete="name"
+            required
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="selectKamar">Nomor Kamar</label>
+          <select id="selectKamar" required>
+            <option value="" disabled selected>Pilih nomor kamar</option>
+            <option value="kamar_01">Kamar 01</option>
+            <option value="kamar_02">Kamar 02</option>
+            <option value="kamar_03">Kamar 03</option>
+            <option value="kamar_04">Kamar 04</option>
+            <option value="kamar_05">Kamar 05</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="inputPasswordBox">Password Smart Box</label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="inputPasswordBox"
+              placeholder="Masukkan password kamar"
+              autocomplete="current-password"
+              required
+            />
+            <button id="btnTogglePass" type="button" class="btn-eye" aria-label="Tampilkan atau sembunyikan password">
+              <svg id="iconMataPass" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                <line x1="2" y1="2" x2="22" y2="22" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="pesanErrorLogin" class="error-text hidden" role="alert"></p>
+
+        <button type="submit" class="btn-outline btn-primary-action">
+          <span>Buka Dashboard Kamar</span>
         </button>
-        <button class="room-btn" type="button" data-kamar="kamar_02" data-label="Kamar 02">
-          <span class="room-number">02</span>
-          <span class="room-name">Kamar 02</span>
-        </button>
-        <button class="room-btn" type="button" data-kamar="kamar_03" data-label="Kamar 03">
-          <span class="room-number">03</span>
-          <span class="room-name">Kamar 03</span>
-        </button>
-        <button class="room-btn" type="button" data-kamar="kamar_04" data-label="Kamar 04">
-          <span class="room-number">04</span>
-          <span class="room-name">Kamar 04</span>
-        </button>
-        <button class="room-btn" type="button" data-kamar="kamar_05" data-label="Kamar 05">
-          <span class="room-number">05</span>
-          <span class="room-name">Kamar 05</span>
-        </button>
-      </div>
+      </form>
     </section>
 
-    <!-- TAMPILAN 2: HALAMAN KONTROL KAMAR TERPILIH -->
-    <main id="halamanKontrolKamar" class="kontrol-wrapper hidden">
+    <!-- HALAMAN 2: KONTROL KAMAR TERVERIFIKASI -->
+    <main id="halamanKontrol" class="kontrol-wrapper hidden">
+      <div class="session-banner card">
+        <div>
+          <span class="session-label">Penghuni Terverifikasi</span>
+          <p id="infoSesiPenghuni" class="session-value">-</p>
+        </div>
+        <span id="badgeKamarAktif" class="status-badge badge-terbuka">Kamar --</span>
+      </div>
+
       <!-- Grid 2 Kolom: Status Paket & Status Pintu -->
       <div class="grid-2">
         <!-- Card Status Paket -->
