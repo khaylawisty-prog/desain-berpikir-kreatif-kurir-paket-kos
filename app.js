@@ -8,7 +8,7 @@ const firebaseConfig = {
   projectId: "NAMA-PROJECT-KAMU"
 };
 
-// Kredensial Smart Box per kamar (sesuaikan password tiap kamar kos)
+// Password Smart Box per kamar (kamar lain tidak bisa dibuka tanpa password kamarnya)
 const AKUN_KAMAR = {
   kamar_01: { label: "Kamar 01", password: "box01password" },
   kamar_02: { label: "Kamar 02", password: "box02password" },
@@ -25,7 +25,7 @@ if (isConfigured) {
   db = getDatabase(app);
 }
 
-// State sesi & kontrol
+// State
 let namaPenghuniAktif = "";
 let kamarAktifId = null;
 let kamarAktifLabel = "";
@@ -34,13 +34,19 @@ let pinAktif = "1234";
 let pinTerlihat = false;
 let passwordTerlihat = false;
 let timerPintu = null;
+let timerNotif = null;
 let unsubPaket = null;
 let unsubPin = null;
 
 // Elemen DOM
+const notifPaketBanner = document.getElementById("notifPaketBanner");
+const notifPaketJudul = document.getElementById("notifPaketJudul");
+const notifPaketPesan = document.getElementById("notifPaketPesan");
+const btnTutupNotif = document.getElementById("btnTutupNotif");
+
 const judulUtama = document.getElementById("judulUtama");
 const subjudulUtama = document.getElementById("subjudulUtama");
-const btnKeluar = document.getElementById("btnKeluar");
+const btnGantiKamar = document.getElementById("btnGantiKamar");
 const btnTema = document.getElementById("btnTema");
 const iconTema = document.getElementById("iconTema");
 const labelTema = document.getElementById("labelTema");
@@ -55,9 +61,6 @@ const iconMataPass = document.getElementById("iconMataPass");
 const pesanErrorLogin = document.getElementById("pesanErrorLogin");
 
 const halamanKontrol = document.getElementById("halamanKontrol");
-const infoSesiPenghuni = document.getElementById("infoSesiPenghuni");
-const badgeKamarAktif = document.getElementById("badgeKamarAktif");
-
 const statusPaketBadge = document.getElementById("statusPaketBadge");
 const statusPaketText = document.getElementById("statusPaketText");
 const statusPaketDesc = document.getElementById("statusPaketDesc");
@@ -124,7 +127,28 @@ btnTema.addEventListener("click", () => {
 
 terapkanTema(localStorage.getItem("smartbox_tema") || "dark");
 
-// --- 2. Log Aktivitas ---
+// --- 2. Notifikasi Paket Datang ---
+function tampilkanNotifPaketDatang() {
+  if (!notifPaketBanner) return;
+  notifPaketJudul.textContent = `Paket Datang — ${kamarAktifLabel || "Smart Box"}`;
+  notifPaketPesan.textContent = `Kurir baru saja memasukkan paket untuk ${namaPenghuniAktif || "penghuni"}.`;
+  notifPaketBanner.classList.remove("hidden");
+
+  if (timerNotif) clearTimeout(timerNotif);
+  timerNotif = setTimeout(() => {
+    notifPaketBanner.classList.add("hidden");
+  }, 6000);
+
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification(notifPaketJudul.textContent, { body: notifPaketPesan.textContent });
+  }
+}
+
+btnTutupNotif.addEventListener("click", () => {
+  notifPaketBanner.classList.add("hidden");
+});
+
+// --- 3. Log Aktivitas ---
 function tambahLog(pesan) {
   if (!logList) return;
   const now = new Date();
@@ -146,7 +170,7 @@ function resetLog() {
   if (logList) logList.innerHTML = "";
 }
 
-// --- 3. Autentikasi Nama + Kamar + Password Smart Box ---
+// --- 4. Masuk & Ganti Kamar ---
 function tampilkanErrorLogin(teks) {
   pesanErrorLogin.textContent = teks;
   pesanErrorLogin.classList.remove("hidden");
@@ -176,7 +200,7 @@ function resetTimerPintu() {
   doorProgressBar.style.width = "0%";
   statusPintuBadge.className = "status-badge badge-terkunci";
   statusPintuText.textContent = "Terkunci";
-  btnBukaText.textContent = "Buka Pintu (5s)";
+  btnBukaText.textContent = "Buka Kunci Box (10s)";
   btnBukaPintu.disabled = false;
 }
 
@@ -195,19 +219,23 @@ formLogin.addEventListener("submit", (e) => {
   const passwordInput = inputPasswordBox.value;
 
   if (!nama) {
-    tampilkanErrorLogin("Nama penghuni wajib diisi.");
+    tampilkanErrorLogin("Masukkan nama penghuni terlebih dahulu.");
     return;
   }
 
   if (!kamarId || !AKUN_KAMAR[kamarId]) {
-    tampilkanErrorLogin("Silakan pilih nomor kamar terlebih dahulu.");
+    tampilkanErrorLogin("Pilih nomor kamar terlebih dahulu.");
     return;
   }
 
-  const dataKamar = AKUN_KAMAR[kamarId];
-  if (passwordInput !== dataKamar.password) {
-    tampilkanErrorLogin(`Password Smart Box untuk ${dataKamar.label} tidak sesuai. Kamar lain tidak dapat dibuka.`);
+  const akun = AKUN_KAMAR[kamarId];
+  if (passwordInput !== akun.password) {
+    tampilkanErrorLogin(`Password Smart Box untuk ${akun.label} salah. Kamar lain tidak bisa dibuka.`);
     return;
+  }
+
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission().catch(() => {});
   }
 
   bersihkanListenerFirebase();
@@ -215,14 +243,12 @@ formLogin.addEventListener("submit", (e) => {
 
   namaPenghuniAktif = nama;
   kamarAktifId = kamarId;
-  kamarAktifLabel = dataKamar.label;
+  kamarAktifLabel = akun.label;
 
   judulUtama.textContent = `Smart Box - ${kamarAktifLabel}`;
-  subjudulUtama.textContent = "Status & Kontrol Akses";
-  infoSesiPenghuni.textContent = namaPenghuniAktif;
-  badgeKamarAktif.textContent = kamarAktifLabel;
+  subjudulUtama.textContent = `Status & Kontrol Akses · ${namaPenghuniAktif}`;
+  btnGantiKamar.classList.remove("hidden");
 
-  btnKeluar.classList.remove("hidden");
   halamanLogin.classList.add("hidden");
   halamanKontrol.classList.remove("hidden");
 
@@ -232,18 +258,30 @@ formLogin.addEventListener("submit", (e) => {
   setIconMata(iconMataPass, false);
 
   resetLog();
+  adaPaket = false;
   renderStatusPaket(false);
   pinAktif = "1234";
   pinTerlihat = false;
   setIconMata(iconMata, false);
   renderPinAktif();
-  tambahLog(`Sesi dibuka oleh ${namaPenghuniAktif} (${kamarAktifLabel}).`);
+  tambahLog("Sistem siap digunakan.");
 
   if (db) {
+    let pertamaKali = true;
     unsubPaket = onValue(ref(db, `${kamarAktifId}/ada_paket`), (snapshot) => {
       const statusDb = Boolean(snapshot.val());
+      const sebelumnyaKosong = !adaPaket;
       renderStatusPaket(statusDb);
-      tambahLog(statusDb ? "Kurir memasukkan paket baru." : "Paket telah diambil oleh penghuni.");
+
+      if (!pertamaKali) {
+        if (statusDb && sebelumnyaKosong) {
+          tampilkanNotifPaketDatang();
+          tambahLog("Kurir memasukkan paket baru.");
+        } else if (!statusDb) {
+          tambahLog("Paket telah diambil oleh penghuni.");
+        }
+      }
+      pertamaKali = false;
     });
 
     unsubPin = onValue(ref(db, `${kamarAktifId}/pin`), (snapshot) => {
@@ -256,23 +294,26 @@ formLogin.addEventListener("submit", (e) => {
   }
 });
 
-btnKeluar.addEventListener("click", () => {
+btnGantiKamar.addEventListener("click", () => {
   bersihkanListenerFirebase();
   resetTimerPintu();
+  notifPaketBanner.classList.add("hidden");
 
-  namaPenghuniAktif = "";
   kamarAktifId = null;
   kamarAktifLabel = "";
+  selectKamar.value = "";
+  inputPasswordBox.value = "";
 
   judulUtama.textContent = "Smart Box Kos";
   subjudulUtama.textContent = "Masuk dengan nama, nomor kamar, dan password Smart Box";
-  btnKeluar.classList.add("hidden");
+  btnGantiKamar.classList.add("hidden");
+
   halamanKontrol.classList.add("hidden");
   halamanLogin.classList.remove("hidden");
   sembunyikanErrorLogin();
 });
 
-// --- 4. Status Paket ---
+// --- 5. Status Paket + Notifikasi ---
 function renderStatusPaket(ada) {
   adaPaket = Boolean(ada);
   if (adaPaket) {
@@ -293,24 +334,27 @@ btnSimulasiPaket.addEventListener("click", () => {
 
   if (db) {
     set(ref(db, `${kamarAktifId}/ada_paket`), statusBaru);
+  } else if (statusBaru) {
+    tampilkanNotifPaketDatang();
+    tambahLog("Kurir memasukkan paket baru.");
   } else {
-    tambahLog(statusBaru ? "Kurir memasukkan paket baru." : "Paket telah diambil oleh penghuni.");
+    tambahLog("Paket telah diambil oleh penghuni.");
   }
 });
 
-// --- 5. Kontrol Buka Pintu (5 Detik + Progress Bar) ---
+// --- 6. Buka Kunci Box 10 Detik ---
 btnBukaPintu.addEventListener("click", () => {
   if (!kamarAktifId || timerPintu) return;
 
-  const totalMs = 5000;
+  const totalMs = 10000;
   const mulai = Date.now();
 
   btnBukaPintu.disabled = true;
   statusPintuBadge.className = "status-badge badge-terbuka";
-  statusPintuText.textContent = "Terbuka (5s)";
-  btnBukaText.textContent = "Pintu Terbuka (5s)...";
+  statusPintuText.textContent = "Terbuka (10s)";
+  btnBukaText.textContent = "Kunci Terbuka (10s)...";
   doorProgressBar.style.width = "100%";
-  tambahLog(`Perintah buka pintu (5 detik) dikirim oleh ${namaPenghuniAktif}.`);
+  tambahLog("Perintah buka kunci box (10 detik) dikirim.");
 
   if (db) {
     set(ref(db, `${kamarAktifId}/buka_pintu`), true);
@@ -326,7 +370,7 @@ btnBukaPintu.addEventListener("click", () => {
 
     if (sisaMs > 0) {
       statusPintuText.textContent = `Terbuka (${sisaDetik}s)`;
-      btnBukaText.textContent = `Pintu Terbuka (${sisaDetik}s)...`;
+      btnBukaText.textContent = `Kunci Terbuka (10s) · ${sisaDetik}s`;
     } else {
       clearInterval(timerPintu);
       timerPintu = null;
@@ -334,9 +378,9 @@ btnBukaPintu.addEventListener("click", () => {
       doorProgressBar.style.width = "0%";
       statusPintuBadge.className = "status-badge badge-terkunci";
       statusPintuText.textContent = "Terkunci";
-      btnBukaText.textContent = "Buka Pintu (5s)";
+      btnBukaText.textContent = "Buka Kunci Box (10s)";
       btnBukaPintu.disabled = false;
-      tambahLog("Pintu kembali terkunci otomatis.");
+      tambahLog("Kunci box kembali terkunci otomatis setelah 10 detik.");
 
       if (db) {
         set(ref(db, `${kamarAktifId}/buka_pintu`), false);
@@ -345,7 +389,7 @@ btnBukaPintu.addEventListener("click", () => {
   }, 100);
 });
 
-// --- 6. Pengaturan PIN ---
+// --- 7. Pengaturan PIN ---
 function renderPinAktif() {
   if (pinTerlihat) {
     pinMaskDisplay.textContent = pinAktif;
@@ -382,5 +426,5 @@ btnSimpanPin.addEventListener("click", () => {
     set(ref(db, `${kamarAktifId}/pin`), pinBaru);
   }
 
-  tambahLog(`PIN kamar diperbarui oleh ${namaPenghuniAktif} (${pinBaru.length} digit).`);
+  tambahLog(`PIN kamar diperbarui (${pinBaru.length} digit).`);
 });
