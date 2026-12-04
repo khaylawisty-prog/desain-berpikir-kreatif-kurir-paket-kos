@@ -17,8 +17,8 @@ const AKUN_KAMAR = {
   kamar_05: { label: "Kamar 05", password: "box05password" }
 };
 
-const STORAGE_PASS_KEY = "smartbox_saved_passwords_v1";
 const STORAGE_NAMA_KEY = "smartbox_saved_nama_v1";
+const STORAGE_PIN_KEY = "smartbox_saved_pins_v1";
 
 let db = null;
 const isConfigured = !firebaseConfig.apiKey.includes("ISI_API_KEY");
@@ -83,33 +83,7 @@ const btnSimpanPin = document.getElementById("btnSimpanPin");
 
 const logList = document.getElementById("logList");
 
-// --- Simpan & Muat Password per Kamar ---
-function muatSemuaPasswordTersimpan() {
-  try {
-    const raw = localStorage.getItem(STORAGE_PASS_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-}
-
-function simpanPasswordKamar(kamarId, password) {
-  if (!kamarId || !password) return;
-  const semua = muatSemuaPasswordTersimpan();
-  semua[kamarId] = password;
-  try {
-    localStorage.setItem(STORAGE_PASS_KEY, JSON.stringify(semua));
-  } catch {
-    // Abaikan jika penyimpanan browser diblokir
-  }
-}
-
-function ambilPasswordKamar(kamarId) {
-  if (!kamarId) return "";
-  const semua = muatSemuaPasswordTersimpan();
-  return typeof semua[kamarId] === "string" ? semua[kamarId] : "";
-}
-
+// --- Simpan & Muat Nama & PIN di localStorage ---
 function simpanNamaPenghuni(nama) {
   try {
     localStorage.setItem(STORAGE_NAMA_KEY, nama);
@@ -124,6 +98,33 @@ function ambilNamaPenghuni() {
   } catch {
     return "";
   }
+}
+
+function muatSemuaPinTersimpan() {
+  try {
+    const raw = localStorage.getItem(STORAGE_PIN_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function simpanPinKamar(kamarId, pin) {
+  if (!kamarId || !pin) return;
+  const semua = muatSemuaPinTersimpan();
+  semua[kamarId] = String(pin);
+  try {
+    localStorage.setItem(STORAGE_PIN_KEY, JSON.stringify(semua));
+  } catch {
+    // Abaikan jika penyimpanan browser diblokir
+  }
+}
+
+function ambilPinKamar(kamarId) {
+  if (!kamarId) return "1234";
+  const semua = muatSemuaPinTersimpan();
+  const tersimpan = semua[kamarId];
+  return typeof tersimpan === "string" && tersimpan.length >= 4 ? tersimpan : "1234";
 }
 
 if (inputNamaPenghuni) {
@@ -256,8 +257,7 @@ function resetTimerPintu() {
 
 selectKamar.addEventListener("change", () => {
   sembunyikanErrorLogin();
-  const kamarId = selectKamar.value;
-  inputPasswordBox.value = ambilPasswordKamar(kamarId);
+  inputPasswordBox.value = "";
 });
 
 btnTogglePass.addEventListener("click", () => {
@@ -291,7 +291,6 @@ formLogin.addEventListener("submit", (e) => {
   }
 
   simpanNamaPenghuni(nama);
-  simpanPasswordKamar(kamarId, passwordInput);
 
   if ("Notification" in window && Notification.permission === "default") {
     Notification.requestPermission().catch(() => {});
@@ -310,6 +309,7 @@ formLogin.addEventListener("submit", (e) => {
   halamanLogin.classList.add("hidden");
   halamanKontrol.classList.remove("hidden");
 
+  inputPasswordBox.value = "";
   passwordTerlihat = false;
   inputPasswordBox.type = "password";
   setIconMata(iconMataPass, false);
@@ -317,7 +317,7 @@ formLogin.addEventListener("submit", (e) => {
   resetLog();
   adaPaket = false;
   renderStatusPaket(false);
-  pinAktif = "1234";
+  pinAktif = ambilPinKamar(kamarId);
   pinTerlihat = false;
   setIconMata(iconMata, false);
   renderPinAktif();
@@ -345,6 +345,7 @@ formLogin.addEventListener("submit", (e) => {
       const pinDb = snapshot.val();
       if (pinDb) {
         pinAktif = String(pinDb);
+        simpanPinKamar(kamarAktifId, pinAktif);
         renderPinAktif();
       }
     });
@@ -457,6 +458,7 @@ btnSimpanPin.addEventListener("click", () => {
   }
 
   pinAktif = pinBaru;
+  simpanPinKamar(kamarAktifId, pinBaru);
   renderPinAktif();
   inputPinBaru.value = "";
 
