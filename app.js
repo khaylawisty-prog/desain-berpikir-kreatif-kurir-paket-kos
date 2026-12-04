@@ -17,6 +17,9 @@ const AKUN_KAMAR = {
   kamar_05: { label: "Kamar 05", password: "box05password" }
 };
 
+const STORAGE_PASS_KEY = "smartbox_saved_passwords_v1";
+const STORAGE_NAMA_KEY = "smartbox_saved_nama_v1";
+
 let db = null;
 const isConfigured = !firebaseConfig.apiKey.includes("ISI_API_KEY");
 
@@ -46,7 +49,7 @@ const btnTutupNotif = document.getElementById("btnTutupNotif");
 
 const judulUtama = document.getElementById("judulUtama");
 const subjudulUtama = document.getElementById("subjudulUtama");
-const btnGantiKamar = document.getElementById("btnGantiKamar");
+
 const btnTema = document.getElementById("btnTema");
 const iconTema = document.getElementById("iconTema");
 const labelTema = document.getElementById("labelTema");
@@ -79,6 +82,53 @@ const inputPinBaru = document.getElementById("inputPinBaru");
 const btnSimpanPin = document.getElementById("btnSimpanPin");
 
 const logList = document.getElementById("logList");
+
+// --- Simpan & Muat Password per Kamar ---
+function muatSemuaPasswordTersimpan() {
+  try {
+    const raw = localStorage.getItem(STORAGE_PASS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function simpanPasswordKamar(kamarId, password) {
+  if (!kamarId || !password) return;
+  const semua = muatSemuaPasswordTersimpan();
+  semua[kamarId] = password;
+  try {
+    localStorage.setItem(STORAGE_PASS_KEY, JSON.stringify(semua));
+  } catch {
+    // Abaikan jika penyimpanan browser diblokir
+  }
+}
+
+function ambilPasswordKamar(kamarId) {
+  if (!kamarId) return "";
+  const semua = muatSemuaPasswordTersimpan();
+  return typeof semua[kamarId] === "string" ? semua[kamarId] : "";
+}
+
+function simpanNamaPenghuni(nama) {
+  try {
+    localStorage.setItem(STORAGE_NAMA_KEY, nama);
+  } catch {
+    // Abaikan jika penyimpanan browser diblokir
+  }
+}
+
+function ambilNamaPenghuni() {
+  try {
+    return localStorage.getItem(STORAGE_NAMA_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+if (inputNamaPenghuni) {
+  inputNamaPenghuni.value = ambilNamaPenghuni();
+}
 
 // --- 1. Tema Gelap & Terang ---
 const svgBulan = `
@@ -170,7 +220,7 @@ function resetLog() {
   if (logList) logList.innerHTML = "";
 }
 
-// --- 4. Masuk & Ganti Kamar ---
+// --- 4. Masuk Kamar ---
 function tampilkanErrorLogin(teks) {
   pesanErrorLogin.textContent = teks;
   pesanErrorLogin.classList.remove("hidden");
@@ -204,6 +254,12 @@ function resetTimerPintu() {
   btnBukaPintu.disabled = false;
 }
 
+selectKamar.addEventListener("change", () => {
+  sembunyikanErrorLogin();
+  const kamarId = selectKamar.value;
+  inputPasswordBox.value = ambilPasswordKamar(kamarId);
+});
+
 btnTogglePass.addEventListener("click", () => {
   passwordTerlihat = !passwordTerlihat;
   inputPasswordBox.type = passwordTerlihat ? "text" : "password";
@@ -234,6 +290,9 @@ formLogin.addEventListener("submit", (e) => {
     return;
   }
 
+  simpanNamaPenghuni(nama);
+  simpanPasswordKamar(kamarId, passwordInput);
+
   if ("Notification" in window && Notification.permission === "default") {
     Notification.requestPermission().catch(() => {});
   }
@@ -247,12 +306,10 @@ formLogin.addEventListener("submit", (e) => {
 
   judulUtama.textContent = `Smart Box - ${kamarAktifLabel}`;
   subjudulUtama.textContent = `Status & Kontrol Akses · ${namaPenghuniAktif}`;
-  btnGantiKamar.classList.remove("hidden");
 
   halamanLogin.classList.add("hidden");
   halamanKontrol.classList.remove("hidden");
 
-  inputPasswordBox.value = "";
   passwordTerlihat = false;
   inputPasswordBox.type = "password";
   setIconMata(iconMataPass, false);
@@ -292,25 +349,6 @@ formLogin.addEventListener("submit", (e) => {
       }
     });
   }
-});
-
-btnGantiKamar.addEventListener("click", () => {
-  bersihkanListenerFirebase();
-  resetTimerPintu();
-  notifPaketBanner.classList.add("hidden");
-
-  kamarAktifId = null;
-  kamarAktifLabel = "";
-  selectKamar.value = "";
-  inputPasswordBox.value = "";
-
-  judulUtama.textContent = "Smart Box Kos";
-  subjudulUtama.textContent = "Masuk dengan nama, nomor kamar, dan password Smart Box";
-  btnGantiKamar.classList.add("hidden");
-
-  halamanKontrol.classList.add("hidden");
-  halamanLogin.classList.remove("hidden");
-  sembunyikanErrorLogin();
 });
 
 // --- 5. Status Paket + Notifikasi ---
